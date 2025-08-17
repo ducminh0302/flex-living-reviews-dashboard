@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # Development setup with hot reloading
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: flex-living-backend-dev
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - DATABASE_URL=file:./data/dev.db
+      - JWT_SECRET=dev-secret-key
+      - GOOGLE_PLACES_API_KEY=${GOOGLE_PLACES_API_KEY}
+      - HOSTAWAY_API_KEY=${HOSTAWAY_API_KEY}
+      - HOSTAWAY_ACCOUNT_ID=${HOSTAWAY_ACCOUNT_ID}
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - dev-data:/app/data
+    networks:
+      - flex-living-dev
+    command: npm run dev
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: flex-living-frontend-dev
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3001/api
+      - VITE_APP_ENV=development
+      - VITE_ENABLE_REQUEST_LOGGING=true
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - flex-living-dev
+    command: npm run dev
+    depends_on:
+      - backend
+
+volumes:
+  dev-data:
+    driver: local
+
+networks:
+  flex-living-dev:
+    driver: bridge

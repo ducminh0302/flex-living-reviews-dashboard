@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Property {
+  id        String   @id @default(cuid())
+  name      String
+  address   String?
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  reviews   Review[]
+}
+
+model Review {
+  id              String   @id
+  propertyId      String
+  property        Property @relation(fields: [propertyId], references: [id])
+  type            String
+  status          String   @default("published")
+  rating          Float?
+  publicReview    String
+  guestName       String
+  channel         String?  @default("direct")
+  submittedAt     DateTime
+  hostawayId      Int?     @unique
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  reviewCategories ReviewCategory[]
+  reviewSelection  ReviewSelection?
+}
+
+model ReviewCategory {
+  id         String   @id @default(cuid())
+  reviewId   String
+  review     Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  category   String
+  rating     Float
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([reviewId, category])
+}
+
+model ReviewSelection {
+  id                 String   @id @default(cuid())
+  reviewId           String   @unique
+  review             Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  selectedForDisplay Boolean  @default(false)
+  selectedBy         String?
+  selectedAt         DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("manager")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
